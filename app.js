@@ -36,15 +36,15 @@ const PR=[
 {n:"Hardtekk Acid 178",bpm:178,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",a:"0.0.3.0.0.5.0.7.",x:"x..............."},
 {n:"Reggaeton 95",bpm:95,kit:"Boom Bap",k:"x..x..x.x..x..x.",s:"...x..x....x..x.",h:"x.x.x.x.x.x.x.x.",u:"0..0..0.0..0..0."},
 {n:"Leer",bpm:120,kit:"Boom Bap",clr:1}];
-const S={bpm:175,sw:0,vol:80,smp:80,dist:15,main:0,off:0,sb:0};
+const S={bpm:175,sw:0,vol:80,smp:50,dist:15,main:0,off:0,sb:0};
 const PD=()=>({pt:0,dc:100,fc:100,rs:1,eg:0,lv:80,pn:0,ft:0,gl:0,at:0,md:0,ms:40,fx:100,ie:0,io:1,tn:50,lw:0,ig:0,sd:0,am:1}),PK=["pt","dc","fc","rs","eg","lv","pn","gl","at","md","ms","ie","tn","lw","ig"];
 const VO=PN.map((_,i)=>i),SL=PN.map(()=>({})),LKEYS=["pt","dc","fc","lv","pn","at"],PP=PN.map(PD),MS=PN.map(()=>({})),G=PN.map(()=>Array(16).fill(-1)),R={},mem={},XY={x:1,y:0};
-let es=0,TR=1,KS=[],TN=.5,HD=0,AT=0,GL=0,GF=null,PV=[],KC,mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],IS=[],SD=[],LF=[],LG=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
+let fullG=null,es=0,TR=1,KS=[],TN=.5,HD=0,AT=0,GL=0,GF=null,PV=[],KC,mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],IS=[],SD=[],LF=[],LG=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
 const val=k=>k=="ty"?VO[P]:mode=="E"&&LKEYS.includes(k)&&SL[P][k]&&SL[P][k][es]!=null?SL[P][k][es]:PK.includes(k)?PP[P][k]:S[k];
 
 /* Audio */
 const curve=a=>{const c=new Float32Array(1025),k=a*80;for(let i=0;i<=1024;i++){const x=i/512-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c};
-function ap(){if(!ac)return;mv.gain.value=S.vol/100;ws.curve=curve(S.dist/100);lp.frequency.value=200*90**XY.x;dsd.gain.value=XY.y*.8;dl.delayTime.value=60/S.bpm*.75}
+function ap(){if(!ac)return;if(fullG)fullG.gain.value=S.smp/100;mv.gain.value=S.vol/100;ws.curve=curve(S.dist/100);lp.frequency.value=200*90**XY.x;dsd.gain.value=XY.y*.8;dl.delayTime.value=60/S.bpm*.75}
 function pa(i){if(!ac)return;(i==null?PN.map((_,j)=>j):[i]).forEach(j=>{const o=PP[j];filt[j].type=["lowpass","highpass","bandpass"][o.ft];filt[j].frequency.value=200*90**(o.fc/100);filt[j].Q.value=o.rs;gn[j].gain.value=o.lv/100*(1+o.ig/100)*VP[VO[j]];pan[j].pan.value=o.pn/100;IS[j].curve=o.io?curve(o.ie/150):null;SD[j].gain.value=o.sd?.7:0;LF[j].type=["sine","triangle","square","sawtooth"][o.lw];LG[j].gain.value=o.md*24;LF[j].frequency.value=.1*200**(o.ms/100)})}
 function init(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();
  ac.onstatechange=()=>{if(ac.state=="suspended"||ac.state=="interrupted")ac.resume()};
@@ -189,10 +189,10 @@ xy.onpointermove=xm;xy.onpointerup=()=>{if(!hold)xset(1,0)};
 /* Oberfläche aufbauen */
 const kn=(d,b)=>{R[d[0]]=[d[2],d[3],d[4],d[1]];return `<div class="kw${b?" big":""}"><div class="kn" id="r_${d[0]}"><i></i></div><span>${d[1]}</span></div>`};
 const GR=[["Oscillator",["ty","Oscillator",0,SN.length-1,1],[["pt","Pitch",-12,12,1],["gl","Glide",0,100,1],["tn","Edit",0,100,1]]],["Filter",["fc","Cutoff",0,100,1],[["rs","Reso",1,15,.5],["eg","EG Int",0,100,1]]],["Modulation",["lw","LFO Wave",0,3,1],[["md","Depth",0,100,1],["ms","Speed",0,100,1]],"f"],["Amp",["lv","Level",0,100,1],[["pn","Pan",-100,100,1],["at","Attack",0,100,1],["dc","Decay",25,200,1]]],["Insert Fx",["ie","Drive",0,100,1],[["ig","Edit",0,100,1]],"i"]];
-$("#top").innerHTML=[["vol","Volume",0,100,1],["smp","Sample",0,100,1],["dist","Distortion",0,100,1],["bpm","Tempo",60,200,1],["sw","Swing",0,60,1]].map(d=>kn(d)).join("");
+$("#top").innerHTML=[["vol","Volume",0,100,1],["dist","Distortion",0,100,1],["bpm","Tempo",60,200,1],["sw","Swing",0,60,1]].map(d=>kn(d)).join("");
 $("#mid").innerHTML=kn(["main","Pattern",0,PR.length-1,1],1)+`<div class="kr"><button class="bt" data-a="pv">&lt;</button><button class="bt" data-a="nv">&gt;</button></div><div class="kr"><button class="bt" data-a="o1">Oktave +</button><button class="bt" data-a="o0">Oktave –</button></div><button class="bt" data-a="bk" id="bk">Bank A</button><div class="kr">${[1,2,3,4].map(n=>`<button class="bt" data-k="${n-1}">${n}</button>`).join("")}</div>`;
 $("#grps").innerHTML=GR.map(([n,b,s,f])=>`<div class="g"><h3>${n}</h3>${kn(b,1)}<div class="kr">${s.map(d=>kn(d)).join("")}</div>${f=="i"?`<div class="kr w"><button class="bt" data-a="io">IFX On</button><button class="bt" data-a="sd">MFX Send</button><button class="bt" data-a="am">Amp EG</button></div>`:""}${f=="f"?`<div class="cap">Filter-Typ</div><div class="kr">${["LPF","HPF","BPF"].map((x,i)=>`<button class="bt" data-f="${i}">${x}</button>`).join("")}</div>`:""}</div>`).join("");
-$("#so").innerHTML=kn(["off","Start",0,100,1]);
+$("#so").innerHTML=kn(["smp","Song-Vol",0,100,1])+kn(["off","Start",0,100,1]);
 $("#modes").innerHTML=[["&lt; Part","pp"],["Part &gt;","nx"],["Part Mute","mu"],["Part Erase","er"],["Trigger","T"],["Sequencer","S"],["Keyboard","K"],["Chord","ch"],["Step Jump","J"],["Pattern Set","W"],["Sound","V"],["Mute","M"]].map(([l,a])=>`<button class="bt" data-a="${a}">${l}</button>`).join("");
 $("#pads").innerHTML=Array.from({length:16},(_,i)=>`<button class="pd" data-n="${i}"><b class="l"></b><span></span></button>`).join("");
 $("#pads").onpointerdown=e=>{const b=e.target.closest(".pd");if(b)hit(+b.dataset.n)};
@@ -205,8 +205,8 @@ $("#f").onchange=async e=>{const f=e.target.files[0];if(!f)return;init();ac.resu
  try{buf=await ac.decodeAudioData(await f.arrayBuffer());$("#fn").textContent=f.name+" ("+buf.duration.toFixed(1)+" s). Wähle Part 15, Modus Keyboard: die Pads spielen Chops. Modus Sequencer setzt sie.";draw()}
  catch(x){buf=null;$("#fn").textContent="Die Datei konnte nicht gelesen werden. Nutze MP3 oder WAV."}};
 $("#fl").onclick=()=>{if(!buf)return;init();ac.resume();if(full){try{full.stop()}catch(e){}return}
- const s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=(S.sb>0?S.bpm/S.sb:1)*2**(PP[14].pt/12);s.connect(ws);
- s.onended=()=>{full=null;$("#fl").classList.remove("on")};s.start();full=s;$("#fl").classList.add("on")};
+ const s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=(S.sb>0?S.bpm/S.sb:1)*2**(PP[14].pt/12);fullG=ac.createGain();fullG.gain.value=S.smp/100;s.connect(fullG);fullG.connect(ws);
+ s.onended=()=>{full=null;fullG=null;$("#fl").classList.remove("on")};s.start();full=s;$("#fl").classList.add("on")};
 function draw(){const c=$("#wv"),k=(devicePixelRatio||1)*sc,W=c.clientWidth,H=c.clientHeight;c.width=W*k;c.height=H*k;
  const x=c.getContext("2d");x.scale(k,k);const fg=getComputedStyle(document.documentElement).getPropertyValue("--lcdt").trim()||"#eee";x.fillStyle=fg;
  if(!buf){x.font="12px system-ui";x.fillText("Wellenform",10,H/2);return}
