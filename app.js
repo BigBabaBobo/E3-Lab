@@ -4,48 +4,70 @@ const SN=PN.concat(["Pluck","Pad","Perc","Rev Bass","Screech","FM Bell","Supersa
 const VT=[1,0.86,1.63,2.17,1.11,2.11,0.35,0.79,0.94,0.35,1.68,1.22,0.67,0.44,1,1.24,0.79,1.02,0.86,0.55,0.84,0.49,0.81,0.65,1.03,1.24,0.38,0.65,0.63,0.51,0.39,0.72,0.69,0.7,2.17,2.5,0.66,0.42,0.71,1.13,0.92,0.38,0.43,0.48,2.48,0.48,0.55,0.43],VP=Array(48).fill(1);VP[0]=.14;
 const KEYS=["k","s","c","h","o","r","m","w","b","u","t","l","a","x",null,"z"];
 const NOTE=i=>(i>=8&&i<=12)||[16,17,19,20,21,22,23,24].includes(i)||(i>=37&&i<=47),VN=i=>SN[VO[i]];
-const KITS={
-"Hard Tekk":{kf:260,kb:42,kd:.38,kx:.9,sd:.14,sf:200,ho:.12,bw:"sawtooth",bd:.16,gl:0},
-"Tekno":{kf:200,kb:46,kd:.3,kx:.5,sd:.18,sf:180,ho:.2,bw:"square",bd:.14,gl:0},
+const KITS=Object.fromEntries(Object.entries({
+"Hard Tekk":{kf:340,kb:44,ks:.1,kd:.42,kx:1,ck:.55,sd:.14,sf:200,ho:.1,bw:"triangle",bd:.24,bc:300,bq:.8,be:2.5,bs:.5,gl:0,dk:.8,dt:.16},
+"Tekno":{kf:240,kb:46,ks:.09,kd:.34,kx:.75,ck:.35,sd:.18,sf:180,ho:.18,bw:"triangle",bd:.2,bc:340,bq:1,be:2.5,bs:.45,gl:0,dk:.65,dt:.15},
 "Boom Bap":{kf:130,kb:48,kd:.32,kx:0,sd:.22,sf:170,ho:.3,bw:"triangle",bd:.3,gl:0},
-"808 Trap":{kf:150,kb:38,kd:.7,kx:.15,sd:.2,sf:190,ho:.35,bw:"sine",bd:.9,gl:1}};
+"808 Trap":{kf:150,kb:38,kd:.7,kx:.15,sd:.2,sf:190,ho:.35,bw:"sine",bd:.9,gl:1},
+"House":{kf:190,kb:50,ks:.08,kd:.3,kx:.3,ck:.2,sd:.16,sf:190,ho:.22,bw:"triangle",bd:.22,bc:420,bq:2,be:3,bs:.4,gl:0,dk:.6,dt:.22,dp:.4},
+"Techno":{kf:230,kb:44,ks:.09,kd:.34,kx:.6,ck:.3,sd:.12,sf:195,ho:.14,bw:"sawtooth",bd:.18,bc:260,bq:1.5,be:2.5,bs:.5,gl:0,dk:.7,dt:.18,dp:.3}
+}).map(([n,v])=>[n,Object.assign({bc:600,bq:4,be:3,bs:0,ks:.07,ck:0,dk:0,dt:.15,dp:0},v)])),KN=Object.keys(KITS);
 const PR=[
-{n:"Hardtekk 175",bpm:175,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"..0...0...0...0.",t:"0..3..7...0..5..",x:"x..............."},
-{n:"Hardtekk Rolling",bpm:180,kit:"Hard Tekk",k:"x...x...x...x..x",c:"....x.......x...",h:"xxxxxxxxxxxxxxxx",o:"..x...x...x...x.",b:".0.0.0.0.0.0.0.0",t:"0.......5.......",z:"...............x"},
+{n:"Hardtekk 175",bpm:175,kit:"Hard Tekk",k:"x...x...x...x..x",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x.......x.....",b:"..0...0...0...3.",t:"0.......3.....5.",x:"x...............",z:"...............x"},
+{n:"Hardtekk Rolling 180",bpm:180,kit:"Hard Tekk",k:"x...x...x...x.xx",c:"....x.......x...",h:"x.xxx.xxx.xxx.xx",o:"..x...x...x...x.",b:".0.0.0.0.0.0.0.0",t:"0.......5.......",z:"...............x"},
+{n:"Hardtekk Bounce 178",bpm:178,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"..0.0...0.3.0...",u:"0...............",x:"x..............."},
+{n:"Hardtekk Acid 178",bpm:178,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",a:"0.0.3.0.0.5.0.7.",x:"x..............."},
+{n:"Tekk Kickroll 180",bpm:180,kit:"Hard Tekk",k:"x...x...x.x.xxxx",c:"....x.......x...",h:"..x...x...x...x.",b:"..0...0.........",x:"x...............",z:"...............x"},
 {n:"Frenchcore 200",bpm:200,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"..x...x...x...x.",u:"0..00..00..00..0",z:"..............x.",x:"x..............."},
+{n:"Hardstyle 150",bpm:150,kit:"Hard Tekk",k:"x...x...x...x...",s:"....x.......x...",o:"..x...x...x...x.",u:"..0...0...0...0.",l:"0..0..0..0..0..0",x:"x..............."},
+{n:"Gabber 190",bpm:190,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",u:"0...0...0...0...",z:"..............x."},
 {n:"Tekno 160",bpm:160,kit:"Tekno",k:"x...x...x...x...",s:"....x.......x..x",r:".x...x...x...x..",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"0..0.3..0..0.5..",t:"0.......3......."},
+{n:"Tribe Tekk 170",bpm:170,kit:"Tekno",k:"x...x...x...x...",s:"....x..x....x...",r:".x...x...x...x..",m:"......x.......x.",h:"x.x.x.x.x.x.x.x.",b:"0..0..3.0..0..5."},
 {n:"Acidtekk 150",bpm:150,kit:"Tekno",k:"x...x...x...x...",c:"....x.......x...",h:".x.x.x.x.x.x.x.x",o:"x.......x.......",a:"0.03.0c.0.50.3.7"},
 {n:"Rave Stabs 165",bpm:165,kit:"Tekno",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"..0...0...0...0.",t:"0..0..3..5..7...",l:"..........0.3.5."},
 {n:"Breaks Tekk 170",bpm:170,kit:"Tekno",k:"x.....x...x...x.",s:"....x..x.x..x...",h:"x.xxx.xxx.xxx.xx",b:"0.....0...3...5.",x:"x..............."},
+{n:"Dub Tekk 155",bpm:155,kit:"Tekno",k:"x...x...x...x...",r:"..x...x...x...x.",o:".......x.......x",u:"0.......3.......",t:"...0.......0...."},
+{n:"Minimal Tekk 145",bpm:145,kit:"Tekno",k:"x...x...x...x...",h:"x.xxx.x.x.xxx.x.",w:"...x......x.....",b:".0..0..0.0..0..."},
+{n:"Jungle 165",bpm:165,kit:"Tekno",k:"x.........x.....",s:"....x..x.x..x...",h:"x.x.x.x.x.x.x.x.",b:"0.........3....."},
 {n:"Boom Bap 90",bpm:90,sw:25,kit:"Boom Bap",k:"x.....x...x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"......x.......x.",b:"0.....0...3....."},
 {n:"Old School 100",bpm:100,sw:15,kit:"Boom Bap",k:"x..x..x...x.x...",s:"....x.......x...",c:"....x.......x...",w:"..x...x.......x.",h:"x.x.x.x.x.x.x.x."},
 {n:"West Coast 95",bpm:95,sw:20,kit:"Boom Bap",k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",b:"0..0..0.....5...",l:"..0.....3.5....."},
 {n:"Lo-Fi 80",bpm:80,sw:35,kit:"Boom Bap",k:"x.....x..x......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",r:".......x.......x",b:"0.....5...3.....",t:"0.......7......."},
+{n:"Boom Bap Swing 85",bpm:85,sw:40,kit:"Boom Bap",k:"x.....x...x...x.",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",o:"..............x.",b:"0.....0...5....."},
 {n:"Trap 140",bpm:140,kit:"808 Trap",k:"x.......x.x.....",s:"........x.......",c:"........x.......",h:"x.x.xxx.x.x.xxxx",o:"......x.........",u:"0.......0.5....."},
 {n:"Drill 140",bpm:140,kit:"808 Trap",k:"x.......x..x....",s:"............x...",h:"x.xxx.xxx.xxx.x.",u:"0.....5...0.7..."},
-{n:"Hardstyle 150",bpm:150,kit:"Hard Tekk",k:"x...x...x...x...",s:"....x.......x...",o:"..x...x...x...x.",u:"..0...0...0...0.",l:"0..0..0..0..0..0",x:"x..............."},
-{n:"Gabber 190",bpm:190,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",u:"0...0...0...0...",z:"..............x."},
-{n:"Jungle 165",bpm:165,kit:"Tekno",k:"x.........x.....",s:"....x..x.x..x...",h:"x.x.x.x.x.x.x.x.",b:"0.........3....."},
-{n:"Dub Tekk 155",bpm:155,kit:"Tekno",k:"x...x...x...x...",r:"..x...x...x...x.",o:".......x.......x",u:"0.......3.......",t:"...0.......0...."},
-{n:"Minimal Tekk 145",bpm:145,kit:"Tekno",k:"x...x...x...x...",h:"x.xxx.x.x.xxx.x.",w:"...x......x.....",b:".0..0..0.0..0..."},
 {n:"Cloud Rap 70",bpm:70,sw:10,kit:"808 Trap",k:"x.......x.......",s:"........x.......",c:"........x.......",h:"x.x.x.x.x.x.x.x.",u:"0.......0.....3."},
 {n:"Phonk 130",bpm:130,kit:"808 Trap",k:"x..x....x..x....",s:"....x.......x...",w:"x.x.x.x.x.x.x.x.",u:"0..0....3..3...."},
-{n:"Boom Bap Swing 85",bpm:85,sw:40,kit:"Boom Bap",k:"x.....x...x...x.",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",o:"..............x.",b:"0.....0...5....."},
 {n:"Grime 140",bpm:140,kit:"808 Trap",k:"x.....x.x.......",s:"....x.......x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",u:"0.....0.5......."},
 {n:"Bounce 130",bpm:130,kit:"Tekno",k:"x...x..x..x.x...",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",b:"0..0..0...0.0..."},
-{n:"Hardtekk Acid 178",bpm:178,kit:"Hard Tekk",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",a:"0.0.3.0.0.5.0.7.",x:"x..............."},
 {n:"Reggaeton 95",bpm:95,kit:"Boom Bap",k:"x..x..x.x..x..x.",s:"...x..x....x..x.",h:"x.x.x.x.x.x.x.x.",u:"0..0..0.0..0..0."},
+{n:"Deep House 120",bpm:120,sw:12,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",r:"...x......x.....",b:"0...0...5...3...",t:"0..0....3..3...."},
+{n:"Classic House 124",bpm:124,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"0..0..0.0.5.....",t:"0..3..0.5..3..7."},
+{n:"Tech House 126",bpm:126,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.xxx.x.x.xxx.x.",o:"..x...x...x...x.",w:"...x..x...x..x..",r:"..x.....x.x.....",b:"0..0..0.0..0..3."},
+{n:"Acid House 125",bpm:125,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",a:"0.0.c.0.0.3.0.5."},
+{n:"Progressive 128",bpm:128,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"0...0...3...5...",t:"0.......7.......",l:"..........3.5..."},
+{n:"Disco House 120",bpm:120,sw:8,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"0.0.7.5.0.0.7.5.",t:"..3.....5......."},
+{n:"Afro House 118",bpm:118,sw:10,kit:"House",k:"x...x...x...x...",h:"x.x.xxx.x.x.xxx.",w:"..x...x...x...x.",m:"...x..x....x..x.",r:"x..x..x...x..x..",b:"0..0.....0..0..."},
+{n:"UK Garage 130",bpm:130,sw:30,kit:"House",k:"x.....x...x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:"0.....0...3.....",t:"..0.....0.....0."},
+{n:"Electro House 128",bpm:128,kit:"House",k:"x...x...x...x...",c:"....x.......x...",h:"..x...x...x...x.",o:"x.x.x.x.x.x.x.x.",l:"0.0.3.5.0.0.7.5.",b:"0..0..0.0..0..0."},
+{n:"Techno 132",bpm:132,kit:"Techno",k:"x...x...x...x...",c:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",r:"...x..x...x..x..",b:"..0...0...0...0."},
+{n:"Dub Techno 124",bpm:124,kit:"Techno",k:"x...x...x...x...",c:"........x.......",o:"..x...x...x...x.",r:"..x.....x.......",t:"..0.....0.....3.",b:"0.......0......."},
+{n:"Trance 138",bpm:138,kit:"Techno",k:"x...x...x...x...",h:"x.x.x.x.x.x.x.x.",o:"..x...x...x...x.",b:".0.0.0.0.0.0.0.0",l:"0...3...5...7...",x:"x..............."},
+{n:"Drum and Bass 174",bpm:174,kit:"Tekno",k:"x.........x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",o:"......x.......x.",b:"0.........5....."},
+{n:"Breakbeat 135",bpm:135,kit:"Tekno",k:"x.....x...x.....",s:"....x.......x..x",h:"x.x.x.x.x.x.x.x.",b:"0.....0...3....."},
+{n:"Dubstep 140",bpm:140,kit:"808 Trap",k:"x.........x.....",s:"........x.......",c:"........x.......",h:"x...x...x...x...",b:"0.......5......."},
 {n:"Leer",bpm:120,kit:"Boom Bap",clr:1}];
-const S={bpm:175,sw:0,vol:80,smp:50,dist:15,main:0,off:0,sb:0};
+const S={bpm:175,sw:0,vol:80,smp:50,dist:15,main:0,off:0};
 const PD=()=>({pt:0,dc:100,fc:100,rs:1,eg:0,lv:80,pn:0,ft:0,gl:0,at:0,md:0,ms:40,fx:100,ie:0,io:1,tn:50,lw:0,ig:0,sd:0,am:1}),PK=["pt","dc","fc","rs","eg","lv","pn","gl","at","md","ms","ie","tn","lw","ig"];
 const VO=PN.map((_,i)=>i),SL=PN.map(()=>({})),LKEYS=["pt","dc","fc","lv","pn","at"],PP=PN.map(PD),MS=PN.map(()=>({})),G=PN.map(()=>Array(16).fill(-1)),R={},mem={},XY={x:1,y:0};
-let fullG=null,es=0,TR=1,KS=[],TN=.5,HD=0,AT=0,GL=0,GF=null,PV=[],KC,mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],IS=[],SD=[],LF=[],LG=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
+let LIB=[],LS=-1,PB=Array(16).fill(null),armed=false,RC=null,XP=null,RECS=[],vt=0,pm="T",fullG=null,es=0,TR=1,KS=[],TN=.5,HD=0,AT=0,GL=0,GF=null,PV=[],KC,mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],IS=[],SD=[],LF=[],LG=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
 const val=k=>k=="ty"?VO[P]:mode=="E"&&LKEYS.includes(k)&&SL[P][k]&&SL[P][k][es]!=null?SL[P][k][es]:PK.includes(k)?PP[P][k]:S[k];
 
 /* Audio */
+const FQ=v=>40*450**(v/100),cb=()=>LIB[LS],entryFor=i=>LIB[PB[i]!=null?PB[i]:LS],songRate=e=>(e.sb>0?S.bpm/e.sb:1)*2**(PP[14].pt/12);
 const curve=a=>{const c=new Float32Array(1025),k=a*80;for(let i=0;i<=1024;i++){const x=i/512-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c};
-function ap(){if(!ac)return;if(fullG)fullG.gain.value=S.smp/100;mv.gain.value=S.vol/100;ws.curve=curve(S.dist/100);lp.frequency.value=200*90**XY.x;dsd.gain.value=XY.y*.8;dl.delayTime.value=60/S.bpm*.75}
-function pa(i){if(!ac)return;(i==null?PN.map((_,j)=>j):[i]).forEach(j=>{const o=PP[j];filt[j].type=["lowpass","highpass","bandpass"][o.ft];filt[j].frequency.value=200*90**(o.fc/100);filt[j].Q.value=o.rs;gn[j].gain.value=o.lv/100*(1+o.ig/100)*VP[VO[j]];pan[j].pan.value=o.pn/100;IS[j].curve=o.io?curve(o.ie/150):null;SD[j].gain.value=o.sd?.7:0;LF[j].type=["sine","triangle","square","sawtooth"][o.lw];LG[j].gain.value=o.md*24;LF[j].frequency.value=.1*200**(o.ms/100)})}
+function ap(){if(!ac)return;if(fullG)fullG.gain.value=S.smp/100;mv.gain.value=S.vol/100;ws.curve=curve(S.dist/100);lp.frequency.value=18000;dsd.gain.value=.5;dl.delayTime.value=60/S.bpm*.75;if(full){const e=cb();if(e)full.playbackRate.value=songRate(e)}}
+function pa(i){if(!ac)return;(i==null?PN.map((_,j)=>j):[i]).forEach(j=>{const o=PP[j];filt[j].type=["lowpass","highpass","bandpass"][o.ft];filt[j].frequency.value=FQ(o.fc);filt[j].Q.value=o.rs;gn[j].gain.value=o.lv/100*(1+o.ig/100)*VP[VO[j]];pan[j].pan.value=o.pn/100;IS[j].curve=o.io?curve(o.ie/150):null;SD[j].gain.value=o.sd?.7:0;LF[j].type=["sine","triangle","square","sawtooth"][o.lw];LG[j].gain.value=o.md*24;LF[j].frequency.value=.05*800**(o.ms/100)})}
 function init(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();
  ac.onstatechange=()=>{if(ac.state=="suspended"||ac.state=="interrupted")ac.resume()};
  ws=ac.createWaveShaper();lp=ac.createBiquadFilter();ks=ac.createWaveShaper();mv=ac.createGain();
@@ -57,18 +79,20 @@ function init(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioConte
 function fin(s,...n){s.onended=()=>{try{s.disconnect();n.forEach(x=>x.disconnect())}catch(e){}}}
 function env(g,t,v,d){v*=TR;if(AT>0){g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+AT);if(HD)g.gain.setValueAtTime(v,t+AT+HD);g.gain.exponentialRampToValueAtTime(.001,t+AT+HD+d)}else{g.gain.setValueAtTime(v,t);if(HD)g.gain.setValueAtTime(v,t+HD);g.gain.exponentialRampToValueAtTime(.001,t+HD+d)}}
 function noise(t,d,type,f,v){d*=DM;const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=ac.createGain();env(g,t,v,d);s.connect(fl);fl.connect(g);g.connect(OUT);fin(s,fl,g);s.start(t);s.stop(t+d+AT+HD+.05)}
-function osc(type,f,t,d,v,dst,f2){d*=DM;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*PM,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2*PM,t+.07);env(g,t,v,d);o.connect(g);g.connect(dst||OUT);fin(o,g);o.start(t);o.stop(t+d+AT+HD+.05)}
-function bass(t,n,a){const f=41.2*2**(n/12)*PM,o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),c=600,d=(a?.2:K.bd)*DM,gl=K.gl&&!a;
+function osc(type,f,t,d,v,dst,f2,sw){d*=DM;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*PM,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2*PM,t+(sw||.07));env(g,t,v,d);o.connect(g);g.connect(dst||OUT);fin(o,g);o.start(t);o.stop(t+d+AT+HD+.05)}
+function bass(t,n,a){const f=41.2*2**(n/12)*PM,o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),c=a?600:K.bc,d=(a?.2:K.bd)*DM,gl=K.gl&&!a;
  o.type=a?"sawtooth":K.bw;const f0=GL>0&&GF!=null?41.2*2**((GF+(a?12:0))/12)*PM:gl?f*2:f;o.frequency.setValueAtTime(f0,t);if(f0!=f)o.frequency.exponentialRampToValueAtTime(f,t+(GL>0?GL:.06));
- fl.Q.value=a?12:4;fl.frequency.setValueAtTime(c*(a?6:3),t);fl.frequency.exponentialRampToValueAtTime(c,t+d);
- env(g,t,.6,d+.05);o.connect(fl);fl.connect(g);g.connect(OUT);fin(o,fl,g);o.start(t);o.stop(t+d+AT+HD+.1)}
+ fl.Q.value=a?12:K.bq;fl.frequency.setValueAtTime(c*(a?6:K.be),t);fl.frequency.exponentialRampToValueAtTime(c,t+d);
+ env(g,t,.6,d+.05);o.connect(fl);fl.connect(g);g.connect(OUT);fin(o,fl,g);o.start(t);o.stop(t+d+AT+HD+.1);if(!a&&K.bs)osc("sine",41.2*2**(n/12),t,K.bd+.05,K.bs)}
 function stab(t,n){const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=2200;f.connect(OUT);setTimeout(()=>f.disconnect(),1500);[0,3,7].forEach(i=>osc("sawtooth",164.8*2**((n+i)/12),t,.22,.09,f))}
-function info(i){if(S.sb>0){const L=15/S.sb,o=S.off/100*Math.max(0,buf.duration-16*L);return{st:o+i*L,len:L,rt:S.bpm/S.sb}}const L=buf.duration/16;return{st:i*L,len:L,rt:1}}
-function chop(i,t){if(!buf)return;const a=info(i),rt=a.rt*PM,s=ac.createBufferSource(),g=ac.createGain(),d=a.len/rt,v=.9*S.smp/100*TR;s.buffer=buf;s.playbackRate.value=rt;
- g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(0,d-.01));g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(OUT);fin(s,g);s.start(t,a.st,a.len)}
-function voice(i,v,t,st){const s=VO[i];TR=VT[s];OUT=filt[i];const o=Object.assign({},PP[i]),L=SL[i];let lk=0;if(st!=null)for(const k in L)if(L[k][st]!=null){o[k]=L[k][st];lk=1}DM=o.dc/100;PM=2**(o.pt/12);AT=o.at/100*.25;GL=o.gl/100*.2;GF=PV[i];if(NOTE(s))PV[i]=v;TN=o.tn/100;HD=o.am?0:60/S.bpm/4*.9;
- if(o.eg>0){const F=filt[i].frequency,fq=200*90**(o.fc/100);F.cancelScheduledValues(t);F.setValueAtTime(Math.min(18000,fq*(1+o.eg/20)),t);F.exponentialRampToValueAtTime(fq,t+.25*DM)}
- LKA(i,o,L,lk,st,t);if(s==0)osc("sine",K.kf,t,K.kd,.95,KS[i],K.kb);
+function info(e,i){const b=e.b;if(e.sb>0){const L=15/e.sb,al=e.d&&Math.abs(e.sb-e.d)<.01?e.t0||0:0,o=al+e.off/100*Math.max(0,b.duration-al-16*L);return{st:o+i*L,len:L,rt:S.bpm/e.sb}}const L=b.duration/16;return{st:i*L,len:L,rt:1}}
+function chop(i,v,t){const e=entryFor(i);if(!e)return;const a=info(e,v&15),rt=a.rt*PM,s=ac.createBufferSource(),g=ac.createGain(),d=a.len/rt,vv=.9*S.smp/100*TR;s.buffer=e.b;s.playbackRate.value=rt;
+ g.gain.setValueAtTime(vv,t);g.gain.setValueAtTime(vv,t+Math.max(0,d-.01));g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(OUT);fin(s,g);s.start(t,a.st,a.len)}
+const DB=[8,9,12,19,23,45],DP=[10,17,22,38,39,43,44];
+function duck(t){if(!K.dk&&!K.dp)return;PN.forEach((_,j)=>{const s=VO[j],a=DB.includes(s)?K.dk:DP.includes(s)?K.dp:0;if(!a)return;const o=PP[j],b=o.lv/100*(1+o.ig/100)*VP[s],g=gn[j].gain;g.cancelScheduledValues(t);g.setValueAtTime(b*(1-a),t);g.linearRampToValueAtTime(b,t+K.dt)})}
+function voice(i,v,t,st,x){const s=VO[i];TR=VT[s];OUT=filt[i];const o=Object.assign({},PP[i]),L=SL[i];let lk=0;if(st!=null)for(const k in L)if(L[k][st]!=null){o[k]=L[k][st];lk=1}if(x){o.pt+=x.po||0;o.dc*=x.dm||1}DM=o.dc/100;PM=2**(o.pt/12);AT=o.at/100*.25;GL=o.gl/100*.2;GF=PV[i];if(NOTE(s))PV[i]=v;TN=o.tn/100;HD=o.am?0:60/S.bpm/4*.9;
+ if(o.eg>0){const F=filt[i].frequency,fq=FQ(o.fc);F.cancelScheduledValues(t);F.setValueAtTime(Math.min(18000,fq*(1+o.eg/20)),t);F.exponentialRampToValueAtTime(fq,t+.25*DM)}
+ if(s==0||s==26||s==27)duck(t);LKA(i,o,L,lk,st,t);if(s==0){osc("sine",K.kf,t,K.kd,.95,KS[i],K.kb,K.ks);if(K.ck)noise(t,.012,"highpass",3500,K.ck)}
  else if(s==1){noise(t,K.sd,"highpass",1800,.6);osc("triangle",K.sf,t,.1,.5,0,.6*K.sf)}
  else if(s==2){[0,.012,.024].forEach(x=>noise(t+x,.03,"bandpass",1500,.5));noise(t+.036,.16,"bandpass",1500,.45)}
  else if(s==3)noise(t,.04,"highpass",7500,.28);
@@ -82,7 +106,7 @@ function voice(i,v,t,st){const s=VO[i];TR=VT[s];OUT=filt[i];const o=Object.assig
  else if(s==11)osc("square",261.6*2**(v/12),t,.3,.1);
  else if(s==12)bass(t,v+12,1);
  else if(s==13)noise(t,1,"highpass",5000,.3);
- else if(s==14)chop(v,t);
+ else if(s==14)chop(i,v,t);
  else if(s==15)osc("sawtooth",2200,t,.25,.2,0,70);else voice2(s,v,t)}
 function voice2(s,v,t){const f=261.6*2**(v/12);
  if(s==16){osc("triangle",f,t,.25,.35);osc("sine",f*2,t,.1,.15)}
@@ -122,39 +146,48 @@ function voice3(s,v,t){const f=261.6*2**(v/12),a=AT;
  else if(s==47)fm(t,f*2,5.2,.6,.55,.3);
  AT=a}
 function LKA(i,o,L,lk,st,t){if(!lk)return;const sd=60/S.bpm/4,B=PP[i];
- if(L.fc&&L.fc[st]!=null){const F=filt[i].frequency;if(!(o.eg>0)){F.cancelScheduledValues(t);F.setValueAtTime(200*90**(o.fc/100),t)}F.setValueAtTime(200*90**(B.fc/100),t+sd*.95)}
+ if(L.fc&&L.fc[st]!=null){const F=filt[i].frequency;if(!(o.eg>0)){F.cancelScheduledValues(t);F.setValueAtTime(FQ(o.fc),t)}F.setValueAtTime(FQ(B.fc),t+sd*.95)}
  if(L.pn&&L.pn[st]!=null){pan[i].pan.setValueAtTime(o.pn/100,t);pan[i].pan.setValueAtTime(B.pn/100,t+sd*.95)}
  TR*=o.lv/Math.max(1,B.lv)}
 
-function sched(){while(next<ac.currentTime+.12){const sd=60/S.bpm/4,t=next+(step%2?S.sw/100*sd*.66:0);
- mot(step);for(let i=0;i<16;i++){const v=G[i][step];if(v>=0&&!muted[i])voice(i,v,t,step)}q.push([step,next]);next+=sd;step=(step+1)%16}}
+function sched(){while(next<ac.currentTime+.12){if(XP&&next>=XP.end-.001)break;const sd=60/S.bpm/4,t=next+(step%2?S.sw/100*sd*.66:0);
+ if(step==0&&armed&&!full)songStart(t);mot(step);for(let i=0;i<16;i++){const v=G[i][step];if(v>=0&&!muted[i])voice(i,v,t,step)}q.push([step,next]);next+=sd;step=(step+1)%16}}
 function mot(s){PN.forEach((_,i)=>{let c=0;for(const k in MS[i]){const v=MS[i][k][s];if(v!=null){PP[i][k]=v;c=1}}if(c){pa(i);if(i==P)sync()}})}
-function start(){init();ac.resume();if(playing)return;playing=true;next=ac.currentTime+.06;tm=setInterval(sched,25);ui()}
-function stop(){clearInterval(tm);playing=false;q=[];ui()}
-function leds(){document.querySelectorAll(".pd").forEach((b,i)=>b.classList.toggle("h",playing&&((mode=="T"||mode=="M")?G[i][cur]>=0&&!muted[i]:(mode=="S"||mode=="J"||mode=="E")?i==cur:false)))}
+function start(){init();ac.resume();if(playing)return;playing=true;if(armed){step=0;cur=-1}next=ac.currentTime+.06;tm=setInterval(sched,25);ui()}
+function stop(){clearInterval(tm);playing=false;q=[];songStop();ui()}
+function leds(){document.querySelectorAll("#gly i").forEach((d,i)=>d.classList.toggle("o",playing&&i==cur));document.querySelectorAll(".pd").forEach((b,i)=>b.classList.toggle("h",playing&&((mode=="T"||mode=="M")?G[i][cur]>=0&&!muted[i]:(mode=="S"||mode=="J"||mode=="E")?i==cur:false)))}
 function raf(){if(playing)while(q.length&&q[0][1]<=ac.currentTime){cur=q.shift()[0];leds()}requestAnimationFrame(raf)}
 
 /* Zustand und Anzeige */
 function setKit(n){kitName=n;K=KITS[n];KC=curve(K.kx);KS.forEach(k=>k.curve=KC)}
 function rot(k,v){const[mn,mx]=R[k];$("#r_"+k).firstChild.style.transform=`rotate(${-135+270*(v-mn)/(mx-mn)}deg)`}
-function setV(k,v){const[mn,mx,st]=R[k];v=Math.min(mx,Math.max(mn,Math.round(v/st)*st));if(k=="ty")VO[P]=v;else if(mode=="E"&&LKEYS.includes(k))(SL[P][k]=SL[P][k]||Array(16).fill(null))[es]=v;else if(PK.includes(k))PP[P][k]=v;else S[k]=v;rot(k,v)}
+function setV(k,v){const[mn,mx,st]=R[k];v=+Math.min(mx,Math.max(mn,Math.round(v/st)*st)).toFixed(4);if(k=="ty")VO[P]=v;else if(mode=="E"&&LKEYS.includes(k))(SL[P][k]=SL[P][k]||Array(16).fill(null))[es]=v;else if(PK.includes(k))PP[P][k]=v;else S[k]=v;rot(k,v)}
 function sync(){Object.keys(R).forEach(k=>rot(k,val(k)))}
-function chg(k,v){const old=val(k);setV(k,v);if(mrec&&playing&&cur>=0&&PK.includes(k)&&mode!="E"){(MS[P][k]=MS[P][k]||Array(16).fill(old))[cur]=val(k)}msg=R[k][3]+" "+val(k);if(k=="ty")msg=SN[VO[P]];if(k=="lw")msg="LFO "+["SIN","TRI","SQR","SAW"][PP[P].lw];
- if(PK.includes(k)||k=="ty")pa(P);else if(k=="main"){const i=Math.round(S.main);if(i!=curIdx)loadIdx(i)}else{ap();if(k=="off")draw()}if(k=="ty"){if(mode=="V")bank=VO[P]>>4;if(ac&&val(k)!=old)voice(P,VO[P]==14?sel:0,ac.currentTime+.01);lab();mark()}disp()}
+function chg(k,v){const old=val(k);setV(k,v);if(mrec&&playing&&cur>=0&&PK.includes(k)&&mode!="E"){(MS[P][k]=MS[P][k]||Array(16).fill(old))[cur]=val(k)}msg=R[k][3]+" "+(R[k][2]>=1?val(k):(+val(k)).toFixed(1));if(k=="ty"){msg=SN[VO[P]];if(mode=="V"){clearTimeout(vt);vt=setTimeout(vClose,3500)}}if(k=="off"&&cb())cb().off=S.off;if(k=="lw")msg="LFO "+["SIN","TRI","SQR","SAW"][PP[P].lw];
+ if(PK.includes(k)||k=="ty")pa(P);else if(k=="main"){const i=Math.round(S.main);if(i!=curIdx)loadIdx(i)}else{ap();if(k=="off")draw()}if(k=="ty"){if(mode=="V")bank=VO[P]>>4;if(ac&&val(k)!=old)voice(P,VO[P]==14?sel:0,ac.currentTime+.01);libUI();lab();mark()}disp()}
 function load(p){PP.forEach(o=>Object.assign(o,PD()));MS.forEach((m,i)=>MS[i]={});VO.forEach((_,i)=>VO[i]=i);SL.forEach((_,i)=>SL[i]={});KEYS.forEach((key,i)=>{if(!key)return;for(let s=0;s<16;s++){const ch=(p[key]||"")[s]||".";G[i][s]=ch=="."?-1:(NOTE(i)?parseInt(ch,16):0)}});
  if(p.clr)G[14].fill(-1);setV("bpm",p.bpm);setV("sw",p.sw||0);curName=p.n;setKit(p.kit);PP[0].ie={"Hard Tekk":70,Tekno:40}[p.kit]||0;PP[1].sd=1;PP[10].sd=1}
 function loadIdx(i){bank=i>>4;if(curIdx>=0)mem[curIdx]=JSON.stringify({G,PP,MS,VO,SL,kit:kitName,bpm:S.bpm,sw:S.sw});curIdx=i;
  if(mem[i]){const m=JSON.parse(mem[i]);m.G.forEach((r,j)=>G[j]=r);m.PP.forEach((o,j)=>PP[j]=o);if(m.MS)m.MS.forEach((o,j)=>MS[j]=o);if(m.VO)m.VO.forEach((o,j)=>VO[j]=o);else VO.forEach((_,j)=>VO[j]=j);if(m.SL)m.SL.forEach((o,j)=>SL[j]=o);else SL.forEach((_,j)=>SL[j]={});setV("bpm",m.bpm);setV("sw",m.sw);setKit(m.kit);curName=PR[i].n}else load(PR[i]);
- setV("main",i);pa();sync();ap();ui()}
+ setV("main",i);pa();sync();ap();libUI();ui()}
 function setP(n){P=(n+16)%16;sync()}
-function disp(){$("#lcd").innerHTML=`<div>${playing?"▶":"■"}${rec?" ●":""}${mrec?" M●":""}${mode=="E"?" STEP "+(es+1):""}<span style="float:right">${S.bpm.toFixed(1)}</span></div><div>${String(curIdx+1).padStart(3,"0")} ${curName}</div><div class="p">P${P+1} ${VN(P).toUpperCase()}${muted[P]?" (M)":""}</div><div>${[1,2,3,4].map(n=>Object.keys(KITS)[n-1]==kitName?"["+n+"]":n).join(" ")} ${msg}</div>`}
-function lab(){document.querySelectorAll(".pd").forEach((b,i)=>{
+const LC=document.createElement("canvas");LC.width=160;LC.height=66;$("#lcd").appendChild(LC);const lx=LC.getContext("2d",{willReadFrequently:true});
+function disp(){const col=(getComputedStyle(document.documentElement).getPropertyValue("--lcdt")||"#eee").trim(),F9="bold 9px ui-monospace,Menlo,Consolas,monospace";
+ lx.clearRect(0,0,160,66);lx.fillStyle=col;lx.textBaseline="alphabetic";
+ const T=(t,x,y,f,a)=>{lx.font=f;lx.textAlign=a||"left";lx.fillText(t,x,y)};
+ T((playing?"PLAY":"STOP")+(rec?" REC":"")+(mrec?" MOT":"")+(RC?" AUD":"")+(mode=="E"?" STEP "+(es+1):""),3,9,F9);T(S.bpm.toFixed(1),157,9,F9,"right");
+ T((String(curIdx+1).padStart(2,"0")+" "+curName.toUpperCase()).slice(0,28),3,21,F9);
+ T(("P"+(P+1)+" "+VN(P).toUpperCase()+(muted[P]?" M":"")).slice(0,14),3,41,"bold 16px ui-monospace,Menlo,Consolas,monospace");
+ T("KIT "+KN.map((n,i)=>n==kitName?"["+(i+1)+"]":i+1).join(" "),3,53,F9);
+ T(msg.toUpperCase().slice(0,28),3,63,F9);
+ const im=lx.getImageData(0,0,160,66),p=im.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>110?255:0;lx.putImageData(im,0,0)}
+function lab(){$("#pads").classList.toggle("snd",mode=="V");document.querySelectorAll(".pd").forEach((b,i)=>{
  b.lastChild.textContent=mode=="T"?VN(i):mode=="M"?VN(i)+(muted[i]?" stumm":""):mode=="K"?(NOTE(VO[P])?"Note "+(i+oct*12):VO[P]==14?"Chop "+(i+1):VN(P)):mode=="V"?(SN[i+bank*16]||""):mode=="W"?(PR[i+bank*16]?PR[i+bank*16].n:""):"Step "+(i+1)+(mode=="E"&&LKEYS.some(k=>SL[P][k]&&SL[P][k][i]!=null)?" *":"");
  b.firstChild.classList.toggle("o",(mode=="T"||mode=="M")?G[i].some(v=>v>=0)&&!muted[i]:mode=="V"?i+bank*16==VO[P]:mode=="W"?i+bank*16==curIdx:mode=="K"?false:G[P][i]>=0);
  b.classList.toggle("sel",(mode=="T"&&i==P)||(mode=="E"&&i==es));b.classList.toggle("m",(mode=="T"||mode=="M")&&!!muted[i])})}
-function mark(){document.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.classList.toggle("on",a==mode||(a=="S"&&mode=="E")||(a=="ch"&&chord)||(a=="mu"&&!!muted[P])||(a=="io"&&!!PP[P].io)||(a=="sd"&&!!PP[P].sd)||(a=="am"&&!!PP[P].am))});
- $("#rc").classList.toggle("on",rec);$("#pl").classList.toggle("on",playing);$("#hold").classList.toggle("on",hold);document.querySelector('[data-a="S"]').textContent=mode=="E"?"Step Edit":"Sequencer";$("#mo").classList.toggle("on",mrec);$("#bk").textContent="Bank "+"ABC"[bank];
- document.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",Object.keys(KITS)[b.dataset.k]==kitName));
+function mark(){document.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.classList.toggle("on",a==mode||(a=="S"&&mode=="E")||(a=="ch"&&chord)||(a=="io"&&!!PP[P].io)||(a=="sd"&&!!PP[P].sd)||(a=="am"&&!!PP[P].am))});
+ $("#rc").classList.toggle("on",rec);$("#pl").classList.toggle("on",playing);$("#hold").classList.toggle("on",hold);document.querySelector('[data-a="S"]').textContent=mode=="E"?"Step Edit":"Sequencer";$("#mo").classList.toggle("on",mrec);$("#bk").textContent="Bank "+"ABCDEFGH"[bank];$("#r_ty").classList.toggle("act",mode=="V");
+ document.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",KN[b.dataset.k]==kitName));
  document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",PP[P].ft==b.dataset.f))}
 function ui(){lab();disp();mark();leds()}
 
@@ -164,56 +197,116 @@ function hit(n){init();ac.resume();const t=ac.currentTime,r=rec&&playing&&cur>=0
  else if(mode=="K"){if(NOTE(VO[P])){const b=n+oct*12;(chord?[0,4,7]:[0]).forEach(c=>voice(P,b+c,t));if(r)G[P][cur]=b}
   else if(VO[P]==14){sel=n;voice(P,n,t);draw();if(r)G[P][cur]=n}else{voice(P,0,t);if(r)G[P][cur]=0}}
  else if(mode=="S"){const v=G[P][n];if(NOTE(VO[P])){const L=[-1,0,3,5,7,10,12];G[P][n]=L[(L.indexOf(v)+1)%L.length]}else if(VO[P]==14)G[P][n]=v==sel?-1:sel;else G[P][n]=v<0?0:-1}
- else if(mode=="V"){if(SN[n+bank*16]){const x=n+bank*16;VO[P]=x;voice(P,x==14?sel:0,t);msg="Sound "+SN[x];pa(P);sync()}}
+ else if(mode=="V"){clearTimeout(vt);vt=setTimeout(vClose,3500);if(SN[n+bank*16]){const x=n+bank*16;VO[P]=x;voice(P,x==14?sel:0,t);msg="Sound "+SN[x];pa(P);sync();libUI()}}
  else if(mode=="M"){muted[n]=!muted[n]}
  else if(mode=="E"){es=n;voice(P,G[P][n]>=0?G[P][n]:(VO[P]==14?sel:0),t,n)}
  else if(mode=="J"){step=n;cur=n;q=[]}
  else if(mode=="W"&&PR[n+bank*16])loadIdx(n+bank*16);
  ui()}
-const A={pp:()=>setP(P-1),nx:()=>setP(P+1),mu:()=>muted[P]=!muted[P],er:()=>{if(mode=="E"){for(const k in SL[P])SL[P][k][es]=null}else G[P].fill(-1)},ch:()=>chord=!chord,T:()=>mode="T",io:()=>{PP[P].io=PP[P].io?0:1;pa(P)},sd:()=>{PP[P].sd=PP[P].sd?0:1;pa(P)},am:()=>{PP[P].am=PP[P].am?0:1},V:()=>{mode="V";bank=VO[P]>>4},M:()=>mode="M",S:()=>{mode=mode=="S"?"E":"S"},K:()=>mode="K",J:()=>mode="J",W:()=>{mode="W";bank=Math.min(bank,Math.ceil(PR.length/16)-1)},
+function vOpen(){if(mode!="V")pm=mode=="E"?"S":mode;mode="V";bank=VO[P]>>4;clearTimeout(vt);vt=setTimeout(vClose,3500);ui()}
+function vClose(){if(mode=="V"){mode=pm;ui()}}
+const A={pp:()=>setP(P-1),nx:()=>setP(P+1),er:()=>{if(mode=="E"){for(const k in SL[P])SL[P][k][es]=null}else G[P].fill(-1)},ch:()=>chord=!chord,T:()=>mode="T",io:()=>{PP[P].io=PP[P].io?0:1;pa(P)},sd:()=>{PP[P].sd=PP[P].sd?0:1;pa(P)},am:()=>{PP[P].am=PP[P].am?0:1},sm:()=>{const e=cb();if(!e){msg="Erst Datei laden";return}PB[P]=LS;VO[P]=14;pa(P);msg=e.n.slice(0,12)+" > P"+(P+1);mode="K";libUI()},M:()=>mode="M",S:()=>{mode=mode=="S"?"E":"S"},K:()=>mode="K",J:()=>mode="J",W:()=>{mode="W";bank=Math.min(bank,Math.ceil(PR.length/16)-1)},
  pv:()=>loadIdx((curIdx+PR.length-1)%PR.length),nv:()=>loadIdx((curIdx+1)%PR.length),bk:()=>{const n=Math.ceil((mode=="V"?SN.length:PR.length)/16);bank=(bank+1)%n;if(mode!="V")mode="W"},o1:()=>{oct=Math.min(2,oct+1);msg="Oktave "+oct},o0:()=>{oct=Math.max(-2,oct-1);msg="Oktave "+oct}};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-k],[data-f]");if(!b)return;
- if(b.dataset.a){A[b.dataset.a]();sync()}else if(b.dataset.k)setKit(Object.keys(KITS)[b.dataset.k]);else{PP[P].ft=+b.dataset.f;PP[P].fc=[100,0,50][b.dataset.f];pa(P);sync()}ui()});
+document.addEventListener("click",e=>{const l=e.target.closest("[data-l]");if(l){selLib(+l.dataset.l);return}const rs=e.target.closest("[data-rs]");if(rs){recToLib(+rs.dataset.rs);return}const b=e.target.closest("[data-a],[data-k],[data-f]");if(!b)return;
+ if(b.dataset.a=="bk"&&mode=="V"){clearTimeout(vt);vt=setTimeout(vClose,3500)}else clearTimeout(vt);
+ if(b.dataset.a){A[b.dataset.a]();sync()}else if(b.dataset.k)setKit(KN[b.dataset.k]);else{PP[P].ft=+b.dataset.f;PP[P].fc=[100,0,50][b.dataset.f];pa(P);sync()}ui()});
 $("#pl").onclick=()=>playing?stop():start();
 $("#st").onclick=()=>{stop();step=0;cur=-1;ui()};
 $("#rc").onclick=()=>{rec=!rec;ui()};
-$("#hold").onclick=()=>{hold=!hold;ui()};
+$("#hold").onclick=()=>{hold=!hold;if(!hold&&!xdown)rollOff();ui()};
 $("#tap").onclick=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2000);taps.push(n);if(taps.length>1)chg("bpm",60000/((n-taps[0])/(taps.length-1)))};
 $("#mo").onclick=()=>{mrec=!mrec;ui()};$("#mc").onclick=()=>{MS[P]={};msg="Motion gelöscht";ui()};
-const xy=$("#xy"),xd=$("#xd");
-function xset(x,y){XY.x=Math.min(1,Math.max(0,x));XY.y=Math.min(1,Math.max(0,y));xd.style.left=XY.x*100+"%";xd.style.top=(1-XY.y)*100+"%";ap()}
-xy.onpointerdown=e=>{xy.setPointerCapture(e.pointerId);xm(e)};
-const xm=e=>{if(e.buttons){const r=xy.getBoundingClientRect();xset((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height)}};
-xy.onpointermove=xm;xy.onpointerup=()=>{if(!hold)xset(1,0)};
-
+const RZ=[4,8,12,16],RN=["1/16","1/32","1/32T","1/64"],xy=$("#xy"),xd=$("#xd");let xdown=0,rl={t:0,t0:0,tm:0};
+xy.insertAdjacentHTML("afterbegin",RN.map((n,i)=>`<u data-z="${i}" style="bottom:${i*25}%"><em>${n}</em></u>`).join(""));
+const zone=()=>Math.min(3,Math.floor(XY.y*4));
+function xset(x,y){XY.x=Math.min(1,Math.max(0,x));XY.y=Math.min(1,Math.max(0,y));xd.style.left=XY.x*100+"%";xd.style.top=(1-XY.y)*100+"%";const z=zone();xy.querySelectorAll("u").forEach(u=>u.classList.toggle("a",+u.dataset.z==z))}
+function rollTick(){const bt=60/S.bpm;while(rl.t<ac.currentTime+.1){const iv=bt/RZ[zone()],po=XY.x*12*Math.min(1,(rl.t-rl.t0)/(bt*2));voice(0,0,rl.t,undefined,{po,dm:Math.min(1,Math.max(.25,iv/(bt/4)))});rl.t+=iv}}
+function rollOn(){if(rl.tm)return;init();ac.resume();rl.t=rl.t0=ac.currentTime+.02;rl.tm=setInterval(rollTick,20);rollTick()}
+function rollOff(){clearInterval(rl.tm);rl.tm=0}
+const xm=(e,f)=>{if(f||e.buttons){const r=xy.getBoundingClientRect();xset((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height)}};
+xy.onpointerdown=e=>{xdown=1;xy.setPointerCapture(e.pointerId);xm(e,1);rollOn()};
+xy.onpointermove=xm;xy.onpointerup=xy.onpointercancel=()=>{xdown=0;if(!hold)rollOff()};
 /* Oberfläche aufbauen */
-const kn=(d,b)=>{R[d[0]]=[d[2],d[3],d[4],d[1]];return `<div class="kw${b?" big":""}"><div class="kn" id="r_${d[0]}"><i></i></div><span>${d[1]}</span></div>`};
-const GR=[["Oscillator",["ty","Oscillator",0,SN.length-1,1],[["pt","Pitch",-12,12,1],["gl","Glide",0,100,1],["tn","Edit",0,100,1]]],["Filter",["fc","Cutoff",0,100,1],[["rs","Reso",1,15,.5],["eg","EG Int",0,100,1]]],["Modulation",["lw","LFO Wave",0,3,1],[["md","Depth",0,100,1],["ms","Speed",0,100,1]],"f"],["Amp",["lv","Level",0,100,1],[["pn","Pan",-100,100,1],["at","Attack",0,100,1],["dc","Decay",25,200,1]]],["Insert Fx",["ie","Drive",0,100,1],[["ig","Edit",0,100,1]],"i"]];
-$("#top").innerHTML=[["vol","Volume",0,100,1],["dist","Distortion",0,100,1],["bpm","Tempo",60,200,1],["sw","Swing",0,60,1]].map(d=>kn(d)).join("");
-$("#mid").innerHTML=kn(["main","Pattern",0,PR.length-1,1],1)+`<div class="kr"><button class="bt" data-a="pv">&lt;</button><button class="bt" data-a="nv">&gt;</button></div><div class="kr"><button class="bt" data-a="o1">Oktave +</button><button class="bt" data-a="o0">Oktave –</button></div><button class="bt" data-a="bk" id="bk">Bank A</button><div class="kr">${[1,2,3,4].map(n=>`<button class="bt" data-k="${n-1}">${n}</button>`).join("")}</div>`;
+const kn=(d,b)=>{R[d[0]]=[d[2],d[3],d[4]||(d[3]-d[2])/1000,d[1]];return `<div class="kw${b?" big":""}"><div class="kn" id="r_${d[0]}"><i></i></div><span>${d[1]}</span></div>`};
+const GR=[["Oscillator",["ty","Oscillator",0,SN.length-1,1],[["pt","Pitch",-24,24,0],["gl","Glide",0,200,0],["tn","Edit",0,200,0]]],["Filter",["fc","Cutoff",0,100,0],[["rs","Reso",.5,25,0],["eg","EG Int",0,200,0]]],["Modulation",["lw","LFO Wave",0,3,1],[["md","Depth",0,200,0],["ms","Speed",0,100,0]],"f"],["Amp",["lv","Level",0,150,0],[["pn","Pan",-100,100,0],["at","Attack",0,200,0],["dc","Decay",10,400,0]]],["Insert Fx",["ie","Drive",0,200,0],[["ig","Edit",0,200,0]],"i"]];
+$("#top").innerHTML=[["vol","Volume",0,150,0],["dist","Distortion",0,150,0],["bpm","Tempo",40,260,.1],["sw","Swing",0,75,0]].map(d=>kn(d)).join("");
+$("#mid").innerHTML=kn(["main","Pattern",0,PR.length-1,1],1)+`<div class="kr"><button class="bt" data-a="pv">&lt;</button><button class="bt" data-a="nv">&gt;</button></div><div class="kr"><button class="bt" data-a="o1">Oktave +</button><button class="bt" data-a="o0">Oktave –</button></div><button class="bt" data-a="bk" id="bk">Bank A</button><div class="kr k6">${KN.map((_,n)=>`<button class="bt" data-k="${n}">${n+1}</button>`).join("")}</div>`;
 $("#grps").innerHTML=GR.map(([n,b,s,f])=>`<div class="g"><h3>${n}</h3>${kn(b,1)}<div class="kr">${s.map(d=>kn(d)).join("")}</div>${f=="i"?`<div class="kr w"><button class="bt" data-a="io">IFX On</button><button class="bt" data-a="sd">MFX Send</button><button class="bt" data-a="am">Amp EG</button></div>`:""}${f=="f"?`<div class="cap">Filter-Typ</div><div class="kr">${["LPF","HPF","BPF"].map((x,i)=>`<button class="bt" data-f="${i}">${x}</button>`).join("")}</div>`:""}</div>`).join("");
-$("#so").innerHTML=kn(["smp","Song-Vol",0,100,1])+kn(["off","Start",0,100,1]);
-$("#modes").innerHTML=[["&lt; Part","pp"],["Part &gt;","nx"],["Part Mute","mu"],["Part Erase","er"],["Trigger","T"],["Sequencer","S"],["Keyboard","K"],["Chord","ch"],["Step Jump","J"],["Pattern Set","W"],["Sound","V"],["Mute","M"]].map(([l,a])=>`<button class="bt" data-a="${a}">${l}</button>`).join("");
+$("#so").innerHTML=kn(["smp","Song-Vol",0,150,0])+kn(["off","Start",0,100,0]);
+$("#modes").innerHTML=[["&lt; Part","pp"],["Part &gt;","nx"],["Part Erase","er"],["Trigger","T"],["Sequencer","S"],["Keyboard","K"],["Chord","ch"],["Step Jump","J"],["Pattern Set","W"],["Mute","M"],["Sample","sm"]].map(([l,a])=>`<button class="bt" data-a="${a}">${l}</button>`).join("");
 $("#pads").innerHTML=Array.from({length:16},(_,i)=>`<button class="pd" data-n="${i}"><b class="l"></b><span></span></button>`).join("");
 $("#pads").onpointerdown=e=>{const b=e.target.closest(".pd");if(b)hit(+b.dataset.n)};
-Object.keys(R).forEach(k=>{const[mn,mx]=R[k],e=$("#r_"+k);
- e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);const y=ev.clientY,v0=val(k);e.onpointermove=m=>chg(k,v0+(y-m.clientY)/((k=="ty"?360:120)*sc)*(mx-mn));e.onpointerup=()=>{e.onpointermove=null}}});
+Object.keys(R).forEach(k=>{const[mn,mx]=R[k],e=$("#r_"+k),T=(k=="ty"||k=="main")?360:220;
+ e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);if(k=="ty")vOpen();const y=ev.clientY,v0=val(k);e.onpointermove=m=>chg(k,v0+(y-m.clientY)/(T*sc)*(mx-mn));e.onpointerup=e.onpointercancel=()=>{e.onpointermove=null}}});
 
 /* Sampler */
-$("#sb").oninput=e=>{S.sb=+e.target.value||0;draw()};
-$("#f").onchange=async e=>{const f=e.target.files[0];if(!f)return;init();ac.resume();$("#fn").textContent="Lade …";
- try{buf=await ac.decodeAudioData(await f.arrayBuffer());$("#fn").textContent=f.name+" ("+buf.duration.toFixed(1)+" s). Wähle Part 15, Modus Keyboard: die Pads spielen Chops. Modus Sequencer setzt sie.";draw()}
- catch(x){buf=null;$("#fn").textContent="Die Datei konnte nicht gelesen werden. Nutze MP3 oder WAV."}};
-$("#fl").onclick=()=>{if(!buf)return;init();ac.resume();if(full){try{full.stop()}catch(e){}return}
- const s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=(S.sb>0?S.bpm/S.sb:1)*2**(PP[14].pt/12);fullG=ac.createGain();fullG.gain.value=S.smp/100;s.connect(fullG);fullG.connect(ws);
- s.onended=()=>{full=null;fullG=null;$("#fl").classList.remove("on")};s.start();full=s;$("#fl").classList.add("on")};
-function draw(){const c=$("#wv"),k=(devicePixelRatio||1)*sc,W=c.clientWidth,H=c.clientHeight;c.width=W*k;c.height=H*k;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function libUI(){$("#lib").innerHTML=LIB.length?LIB.map((e,i)=>{const ps=PB.map((p,j)=>p===i&&VO[j]==14?j+1:0).filter(Boolean);return `<button class="bt chip${i==LS?" on":""}" data-l="${i}" title="${esc(e.n)}">${i+1} ${esc(e.n)}${ps.length?" > P"+ps.join(","):""}</button>`}).join(""):""}
+function fnTxt(){const e=cb();$("#fn").textContent=e?`${e.n} (${e.b.duration.toFixed(1)} s, ${e.sb?e.sb+" BPM":"BPM unbekannt"}). Mit der Taste Sample auf Part ${P+1} legen, dann Keyboard oder Sequencer.`:"Keine Datei geladen. Mehrere Dateien möglich: Datei wählen, Taste Sample drücken, schon liegt sie auf dem gewählten Part."}
+function selLib(i){LS=i;const e=LIB[i];if(e){S.off=e.off||0;$("#sb").value=e.sb||""}sync();libUI();draw();fnTxt()}
+
+/* BPM-Erkennung: Onset-Kurve (Kick-Band und Gesamtsignal), Autokorrelation, Feinsuche, Taktraster */
+function detectBPM(b){
+ const sr=b.sampleRate,c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):null,fs=200,hop=Math.round(sr/fs),seg=Math.min(c0.length,Math.floor(sr*150)),st=Math.floor((c0.length-seg)/2),n=Math.floor(seg/hop);
+ if(n<fs*6)return{bpm:0,t0:0};
+ const E=new Float32Array(n),Lw=new Float32Array(n),a=Math.min(.5,2*Math.PI*150/sr);let y=0;
+ for(let h=0;h<n;h++){let q=0,l=0;const o=st+h*hop;for(let j=0;j<hop;j++){let x=c0[o+j];if(c1)x=(x+c1[o+j])*.5;y+=a*(x-y);q+=x*x;l+=y*y}E[h]=Math.log(1e-3+Math.sqrt(q/hop));Lw[h]=Math.log(1e-3+Math.sqrt(l/hop))}
+ const f=new Float32Array(n);for(let h=1;h<n;h++)f[h]=Math.max(0,E[h]-E[h-1])+Math.max(0,Lw[h]-Lw[h-1]);
+ const pre=new Float64Array(n+1);for(let h=0;h<n;h++)pre[h+1]=pre[h]+f[h];
+ const w=fs>>1,o=new Float32Array(n);for(let h=0;h<n;h++){const lo=Math.max(0,h-w),hi=Math.min(n,h+w+1);o[h]=Math.max(0,f[h]-(pre[hi]-pre[lo])/(hi-lo))}
+ const cache=new Map(),A=l=>{l=Math.round(l);if(l<1||l>=n)return 0;let v=cache.get(l);if(v==null){v=0;for(let i=0;i+l<n;i++)v+=o[i]*o[i+l];v/=n-l;cache.set(l,v)}return v},
+ Ai=x=>{const l=Math.floor(x),r=x-l;return A(l)*(1-r)+A(l+1)*r};
+ let best=0,c=0;for(let bpm=70;bpm<=200;bpm+=.5){const L=60*fs/bpm,sc=(Ai(L)+.5*Ai(2*L)+.5*Ai(L/2))*Math.exp(-.5*(Math.log2(bpm/130)/.7)**2);if(sc>best){best=sc;c=bpm}}
+ if(!c)return{bpm:0,t0:0};
+ let fb=c;best=0;for(let bpm=c-1.5;bpm<=c+1.5;bpm+=.05){const L=60*fs/bpm,sc=Ai(L)+Ai(2*L)+Ai(4*L)+Ai(8*L)+Ai(16*L)+Ai(32*L);if(sc>best){best=sc;fb=bpm}}
+ const r=Math.round(fb);fb=Math.abs(fb-r)<.45?r:Math.round(fb*10)/10;
+ const g=new Float32Array(n);for(let h=1;h<n;h++)g[h]=Math.max(0,Lw[h]-Lw[h-1]);const Lb=60*fs/fb;let bp=0,bs=-1;for(let p=0;p<Lb;p++){let sc=0;for(let k=0;;k++){const i=Math.round(p+k*Lb);if(i>=n)break;sc+=g[i]}if(sc>bs){bs=sc;bp=p}}
+ return{bpm:fb,t0:((st+bp*hop)/sr)%(60/fb)}}
+
+function addLib(name,b,sb,t0){LIB.push({n:name,b,sb:sb||0,d:sb||0,t0:t0||0,off:0});if(PB[14]==null)PB[14]=LIB.length-1;selLib(LIB.length-1)}
+$("#sb").oninput=e=>{const l=cb();if(l){l.sb=+e.target.value||0;draw();fnTxt()}};
+$("#f").onchange=async ev=>{const fs=[...ev.target.files];ev.target.value="";if(!fs.length)return;init();ac.resume();let bad=[];
+ for(const f of fs){$("#fn").textContent="Lade "+f.name+" …";await new Promise(r=>setTimeout(r,20));
+  try{const b=await ac.decodeAudioData(await f.arrayBuffer());$("#fn").textContent="Analysiere Tempo: "+f.name+" …";await new Promise(r=>setTimeout(r,20));let d={bpm:0,t0:0};try{d=detectBPM(b)}catch(x){}addLib(f.name.replace(/\.[^.]+$/,""),b,d.bpm,d.t0)}
+  catch(x){bad.push(f.name)}}
+ if(bad.length)$("#fn").textContent="Nicht lesbar: "+bad.join(", ")+". Dein Browser kennt dieses Format nicht, probiere MP3, WAV, OGG, FLAC oder M4A."};
+$("#bdet").onclick=()=>{const e=cb();if(!e)return;const d=detectBPM(e.b);e.sb=d.bpm;e.d=d.bpm;e.t0=d.t0;$("#sb").value=e.sb||"";draw();fnTxt()};
+const sbSet=f=>{const e=cb();if(!e||!e.sb)return;e.sb=Math.round(f(e.sb)*10)/10;$("#sb").value=e.sb;draw();fnTxt()};
+$("#bh").onclick=()=>sbSet(x=>x/2);$("#bx").onclick=()=>sbSet(x=>x*2);
+$("#bset").onclick=()=>{const e=cb();if(e&&e.sb){chg("bpm",e.sb);ui()}};
+
+/* Ganzer Song: wird nur scharf gestellt und startet mit Play (im Takt, bei Schritt 1) */
+function sUI(){const b=$("#fl");b.classList.toggle("on",armed||!!full);b.textContent=full?"Song läuft":armed?(playing?"Song startet im nächsten Takt":"Song bereit: startet mit Play"):"Ganzer Song"}
+function songStart(t){const e=cb();if(!e)return;songStop();const s=ac.createBufferSource();s.buffer=e.b;s.playbackRate.value=songRate(e);fullG=ac.createGain();fullG.gain.value=S.smp/100;s.connect(fullG);fullG.connect(ws);
+ s.onended=()=>{if(full==s){full=null;fullG=null;if(!s.k)armed=false;sUI()}};const al=e.d&&e.sb>0&&Math.abs(e.sb-e.d)<.01?e.t0||0:0;s.start(t,al);full=s;sUI()}
+function songStop(){if(full){full.k=1;try{full.stop()}catch(x){}full=null;fullG=null}sUI()}
+$("#fl").onclick=()=>{if(!cb())return;init();ac.resume();if(armed||full){armed=false;songStop()}else armed=true;sUI()};
+
+/* Aufnahme und Export (WAV, 16 Bit Stereo) */
+function recStart(loop){init();ac.resume();if(RC)return;const sp=ac.createScriptProcessor(4096,2,2),z=ac.createGain();z.gain.value=0;mv.connect(sp);sp.connect(z);z.connect(ac.destination);RC={sp,z,ch:[],n:0,sr:ac.sampleRate,loop:!!loop,bpm:S.bpm};
+ sp.onaudioprocess=e=>{const a=e.inputBuffer,l=a.getChannelData(0),r=a.numberOfChannels>1?a.getChannelData(1):l,o=new Int16Array(l.length*2);for(let i=0;i<l.length;i++){o[2*i]=Math.max(-1,Math.min(1,l[i]))*32767;o[2*i+1]=Math.max(-1,Math.min(1,r[i]))*32767}RC.ch.push(o);RC.n+=l.length};rUI()}
+async function recStop(){if(!RC)return;const r=RC;RC=null;r.sp.onaudioprocess=null;try{mv.disconnect(r.sp);r.sp.disconnect();r.z.disconnect()}catch(x){}
+ const n=r.n,sr=r.sr,len=44+n*4,ab=new ArrayBuffer(len),v=new DataView(ab),W=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ W(0,"RIFF");v.setUint32(4,len-8,true);W(8,"WAVE");W(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);W(36,"data");v.setUint32(40,n*4,true);
+ let p=44;r.ch.forEach(c=>{new Int16Array(ab,p,c.length).set(c);p+=c.length*2});
+ let b=null;try{b=await ac.decodeAudioData(ab.slice(0))}catch(x){}
+ const nm="e3lab-"+(r.loop?"loop-":"rec-")+new Date().toISOString().slice(0,19).replace(/[-:]/g,"").replace("T","-")+".wav";
+ RECS.push({nm,url:URL.createObjectURL(new Blob([ab],{type:"audio/wav"})),dur:n/sr,b,bpm:r.loop?r.bpm:0});rUI();dlUI()}
+function rUI(){const b=$("#ar");b.classList.toggle("on",!!RC);b.textContent=RC?"■ Stopp "+(RC.n/RC.sr).toFixed(1)+" s":"● Aufnahme";disp()}
+function dlUI(){$("#dl").innerHTML=RECS.slice(-4).map((r,i)=>{const k=RECS.length-Math.min(4,RECS.length)+i;return `<span><a href="${r.url}" download="${r.nm}">↓ ${r.nm} (${r.dur.toFixed(1)} s)</a> ${r.b?`<button class="bt" data-rs="${k}">Als Sample</button>`:""}</span>`}).join("")}
+function recToLib(i){const r=RECS[i];if(r&&r.b){addLib(r.nm.replace(/\.wav$/,""),r.b,r.bpm,0);ui()}}
+setInterval(()=>{if(RC)rUI()},250);
+$("#ar").onclick=()=>{if(XP)return;RC?recStop():recStart(false)};
+$("#ex").onclick=()=>{if(RC||XP)return;init();ac.resume();const bars=Math.max(1,Math.min(64,+$("#bars").value||4));stop();step=0;cur=-1;recStart(true);start();XP={end:next+bars*16*60/S.bpm/4,s:0,fin:0};
+ const xt=setInterval(()=>{if(!XP){clearInterval(xt);return}if(!XP.s&&ac.currentTime>=XP.end){stop();XP.s=1;XP.fin=ac.currentTime+1.5}else if(XP.s&&ac.currentTime>=XP.fin){XP=null;clearInterval(xt);recStop()}},40)};
+
+function draw(){const c=$("#wv"),k=(devicePixelRatio||1)*sc,W=c.clientWidth,H=c.clientHeight;c.width=W*k;c.height=H*k;const e=cb();
  const x=c.getContext("2d");x.scale(k,k);const fg=getComputedStyle(document.documentElement).getPropertyValue("--lcdt").trim()||"#eee";x.fillStyle=fg;
- if(!buf){x.font="12px system-ui";x.fillText("Wellenform",10,H/2);return}
- const d=buf.getChannelData(0),n=Math.max(1,Math.floor(d.length/W)),stp=Math.max(1,n>>6);
+ if(!e){x.font="11px ui-monospace,monospace";x.fillText("WELLENFORM",10,H/2);return}
+ const buf=e.b,d=buf.getChannelData(0),n=Math.max(1,Math.floor(d.length/W)),stp=Math.max(1,n>>6);
  for(let i=0;i<W;i++){let m=0;for(let j=0;j<n;j+=stp)m=Math.max(m,Math.abs(d[i*n+j]||0));x.fillRect(i,H/2-m*H/2,1,Math.max(1,m*H))}
- for(let i=0;i<16;i++){const a=info(i),px=a.st/buf.duration*W,w=a.len/buf.duration*W;
+ for(let i=0;i<16;i++){const a=info(e,i),px=a.st/buf.duration*W,w=a.len/buf.duration*W;
   if(i==sel){x.globalAlpha=.3;x.fillRect(px,0,w,H)}x.globalAlpha=.6;x.fillRect(px,0,1,H)}x.globalAlpha=1}
 function fit(){sc=Math.min((innerWidth-16)/1180,1.8);$("#bd").style.transform=`scale(${sc})`;$("#fit").style.height=$("#bd").offsetHeight*sc+"px"}
 onresize=()=>{fit();draw()};
-loadIdx(0);fit();draw();raf();
+$("#gly").innerHTML="<i></i>".repeat(16);xset(0,0);loadIdx(0);fit();draw();fnTxt();sUI();raf();
